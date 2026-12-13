@@ -1,120 +1,108 @@
-import { siteConfig } from "@/data/content";
+import type { Metadata } from "next";
+import { getCopy, paths, type Script } from "@/content/copy";
+import { instagramLink, mapsLink, site } from "@/content/site";
 
-export function generateLocalBusinessSchema() {
+const abs = (path: string) => new URL(path, site.url).toString();
+const ogImagePath = { lat: "/opengraph-image", cir: "/cir/opengraph-image" } as const;
+
+/** Title, description, canonical and Latin/Cyrillic alternates for one page. */
+export function buildMetadata(script: Script, page: "home" | "privacy"): Metadata {
+  const c = getCopy(script);
+  const p = paths[page];
+  const title = page === "home" ? c.meta.title : `${c.privacy.title} | ${c.place.name}`;
+  const description = page === "home" ? c.meta.description : c.privacy.description;
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: p[script],
+      languages: { "sr-Latn": p.lat, "sr-Cyrl": p.cir, "x-default": p.lat },
+    },
+    openGraph: {
+      type: "website",
+      locale: "sr_RS",
+      url: p[script],
+      siteName: c.place.name,
+      title: page === "home" ? c.meta.ogTitle : title,
+      description: page === "home" ? c.meta.ogDescription : description,
+      // The home pages get their image from opengraph-image.tsx; the privacy pages borrow it.
+      ...(page === "privacy" && {
+        images: [{ url: ogImagePath[script], width: 1200, height: 630, alt: c.meta.ogAlt }],
+      }),
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
+/** One schema.org graph: the center, its founder, the page and the FAQ. */
+export function pageJsonLd(script: Script) {
+  const c = getCopy(script);
+  const pageUrl = abs(paths.home[script]);
+  const centerId = `${site.url}/#centar`;
+  const founderId = `${site.url}/#osnivacica`;
   return {
     "@context": "https://schema.org",
-    "@type": "MedicalBusiness",
-    name: `${siteConfig.name} — ${siteConfig.title}`,
-    description: siteConfig.description,
-    url: siteConfig.url,
-    telephone: siteConfig.phone,
-    email: siteConfig.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.city,
-      postalCode: siteConfig.address.zip,
-      addressRegion: siteConfig.address.area,
-      addressCountry: "RS",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: siteConfig.address.lat,
-      longitude: siteConfig.address.lng,
-    },
-    areaServed: [
-      { "@type": "City", name: "Beograd" },
-      { "@type": "Place", name: "Višnjička Banja" },
-    ],
-    openingHoursSpecification: [
+    "@graph": [
       {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "08:00",
-        closes: "20:00",
+        "@type": "MedicalBusiness",
+        "@id": centerId,
+        name: c.place.name,
+        alternateName: site.shortName,
+        description: c.meta.description,
+        url: pageUrl,
+        image: abs(ogImagePath[script]),
+        logo: abs("/icon.svg"),
+        telephone: site.phone.e164,
+        email: site.email,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: c.place.street,
+          addressLocality: c.place.city,
+          postalCode: site.address.zip,
+          addressCountry: site.address.country,
+        },
+        hasMap: mapsLink,
+        areaServed: site.nearby.map((name) => ({ "@type": "Place", name })),
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: site.hours.days,
+            opens: site.hours.opens,
+            closes: site.hours.closes,
+          },
+        ],
+        medicalSpecialty: ["SpeechPathology", "Pediatric"],
+        knowsAbout: c.services.items.map((s) => s.title),
+        founder: { "@id": founderId },
+        sameAs: [instagramLink],
       },
       {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: "Saturday",
-        opens: "09:00",
-        closes: "14:00",
+        "@type": "Person",
+        "@id": founderId,
+        name: site.founder.name,
+        jobTitle: site.founder.role,
+        alumniOf: { "@type": "CollegeOrUniversity", name: site.founder.school },
+        worksFor: { "@id": centerId },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#stranica`,
+        url: pageUrl,
+        name: c.meta.title,
+        inLanguage: script === "cir" ? "sr-Cyrl" : "sr-Latn",
+        about: { "@id": centerId },
+        isPartOf: { "@type": "WebSite", "@id": `${site.url}/#sajt`, name: site.shortName, url: site.url },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#pitanja`,
+        inLanguage: script === "cir" ? "sr-Cyrl" : "sr-Latn",
+        mainEntity: c.faq.items.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
       },
     ],
-    medicalSpecialty: "SpeechPathology",
-    priceRange: "$$",
-  };
-}
-
-export function generatePersonSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: siteConfig.name,
-    jobTitle: "Logoped",
-    worksFor: {
-      "@type": "MedicalBusiness",
-      name: `${siteConfig.name} — ${siteConfig.title}`,
-    },
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: siteConfig.address.city,
-      addressCountry: "RS",
-    },
-  };
-}
-
-export function generateArticleSchema(article: {
-  title: string;
-  excerpt: string;
-  date: string;
-  slug: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.excerpt,
-    author: {
-      "@type": "Person",
-      name: siteConfig.name,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: `${siteConfig.name} — ${siteConfig.title}`,
-    },
-    datePublished: article.date,
-    mainEntityOfPage: `${siteConfig.url}/blog/${article.slug}`,
-  };
-}
-
-export function generateBreadcrumbSchema(
-  items: { name: string; url: string }[]
-) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
-}
-
-export function generateFAQSchema(
-  faqs: { question: string; answer: string }[]
-) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
   };
 }

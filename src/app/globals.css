@@ -1,36 +1,137 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-cream: #FAF6F1;
-  --color-white-warm: #FFFCF8;
-  --color-terra: #C4725A;
-  --color-terra-light: #E8A48E;
-  --color-terra-dark: #9E5240;
-  --color-sage: #8BA888;
-  --color-sage-dark: #6B8B68;
-  --color-sage-light: #D4E4D1;
-  --color-dark: #2D2926;
-  --color-gray: #6B635D;
-  --color-line: #E8E2DC;
-  --color-peach: #F5DDD1;
-  --color-sand: #E6D5C3;
-  --font-serif: var(--font-dm-serif);
-  --font-sans: var(--font-outfit);
+/*
+ * Design system — "Šarena govornica"
+ * Warm cream base, deep indigo ink, five playful accent colors.
+ * Each accent has a bright fill, a soft tint for card backgrounds and a deep
+ * tone for text on that tint.
+ *
+ * Contrast rule (WCAG AA, checked on every pairing):
+ * text and icons on bright fills are always indigo ink; white text goes only
+ * on dark fills (ink, night, the deep tones and the brand buttons).
+ */
+@theme {
+  --color-cream: #fff8f0;
+  --color-paper: #ffffff;
+  --color-ink: #2a2356;
+  --color-ink-soft: #5b5580;
+  --color-night: #1e1940;
+  --color-line: #ece3f5;
+
+  --color-coral: #ff6b57;
+  --color-coral-deep: #c0341f;
+  --color-coral-soft: #ffe5df;
+
+  --color-sun: #ffc23d;
+  --color-sun-deep: #8a5e00;
+  --color-sun-soft: #fff1cc;
+
+  --color-mint: #22b8a0;
+  --color-mint-deep: #0b6f60;
+  --color-mint-soft: #d6f5ee;
+
+  --color-lilac: #9b7bff;
+  --color-lilac-deep: #5f3fd1;
+  --color-lilac-soft: #ece5ff;
+
+  --color-sky: #4aa8ff;
+  --color-sky-deep: #1660b0;
+  --color-sky-soft: #ddefff;
+
+  --color-viber: #6650e6;
+  --color-whatsapp: #15803d;
+  --color-instagram: #d6246e;
+
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
+
+  --shadow-pop: 0 4px 0 0 var(--color-ink);
+  --shadow-pop-sm: 0 3px 0 0 var(--color-ink);
+  --shadow-pop-light: 0 4px 0 0 rgb(255 255 255 / 0.35);
+  --shadow-soft: 0 18px 40px -18px rgb(42 35 86 / 0.35);
 }
 
-::selection {
-  background: var(--color-terra-light);
-  color: #fff;
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-white-warm);
-  color: var(--color-dark);
+  background: var(--color-cream);
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
-input:focus,
-textarea:focus {
-  border-color: var(--color-terra) !important;
-  outline: none;
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
+/* Sections reached by anchor links keep a little air above them. */
+section[id] {
+  scroll-margin-top: 1rem;
+}
+
+/* Hand-drawn marker under one highlighted word per heading. */
+.marker {
+  position: relative;
+  white-space: nowrap;
+  z-index: 0;
+}
+.marker::after {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  bottom: 0.06em;
+  height: 0.4em;
+  background: var(--marker, var(--color-sun));
+  border-radius: 8px 12px 9px 14px;
+  transform: rotate(-1.5deg);
+  z-index: -1;
+}
+
+/* Speech-bubble tail on the small section labels. */
+.bubble {
+  position: relative;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: skewX(-25deg) rotate(20deg);
+}
+
+/* Dotted confetti texture for colored bands. */
+.dots {
+  background-image: radial-gradient(var(--dot, rgb(255 255 255 / 0.5)) 1.6px, transparent 1.7px);
+  background-size: 22px 22px;
+}
+/* On dark fills the dots stay faint, so they never cut through light text. */
+.dots-faint {
+  --dot: rgb(255 255 255 / 0.08);
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-plus {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

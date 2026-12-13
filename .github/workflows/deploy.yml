@@ -21,6 +21,14 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies and build
+        # Tracking IDs are public and baked into the page at build time.
+        # Set them under Settings → Secrets and variables → Actions → Variables.
+        env:
+          NEXT_PUBLIC_GA4_ID: ${{ vars.NEXT_PUBLIC_GA4_ID }}
+          NEXT_PUBLIC_GOOGLE_ADS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_ID }}
+          NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL }}
+          NEXT_PUBLIC_GOOGLE_ADS_CONTACT_LABEL: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_CONTACT_LABEL }}
+          NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
         run: |
           npm ci
           npm run build
@@ -41,6 +49,7 @@ jobs:
 
       - name: Seed shared public directory
         run: |
+          mkdir -p public
           rsync -az --ignore-existing \
             -e "ssh -i ~/.ssh/deploy_key" \
             public/ ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}:/home/jolovic/shared/public/
@@ -63,7 +72,11 @@ jobs:
             ln -sfn /home/jolovic/shared/public /home/jolovic/jolovic_me/public
             pm2 delete jolovic_me 2>/dev/null || true
             fuser -k 3000/tcp 2>/dev/null || true
-            pm2 start /home/jolovic/jolovic_me/server.js --name jolovic_me
+            # Server-only settings (RESEND_API_KEY, CONTACT_TO, CONTACT_FROM, META_CAPI_TOKEN).
+            set -a
+            [ -f /home/jolovic/shared/.env ] && . /home/jolovic/shared/.env
+            set +a
+            pm2 start /home/jolovic/jolovic_me/server.js --name jolovic_me --update-env
             pm2 save
 
       - name: Health check
@@ -74,9 +87,11 @@ jobs:
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
             sleep 3
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000)
-            if [ "$STATUS" != "200" ]; then
-              echo "Health check failed: HTTP $STATUS"
-              exit 1
-            fi
-            echo "Health check passed: HTTP $STATUS"
+            for path in / /cir; do
+              STATUS=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000$path")
+              if [ "$STATUS" != "200" ]; then
+                echo "Health check failed for $path: HTTP $STATUS"
+                exit 1
+              fi
+              echo "Health check passed for $path: HTTP $STATUS"
+            done
