@@ -66,7 +66,7 @@ async function sendEmail(subject: string, text: string) {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
-      from: process.env.CONTACT_FROM || `Sajt ${site.brand} <sajt@jolovic.me>`,
+      from: process.env.CONTACT_FROM || '"Contact form - jolovic.me" <contactform@jolovic.me>',
       to: (process.env.CONTACT_TO || site.email).split(",").map((s) => s.trim()),
       subject,
       text,
