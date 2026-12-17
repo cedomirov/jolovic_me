@@ -61,6 +61,7 @@ export function pageJsonLd(script: Script) {
           postalCode: site.address.zip,
           addressCountry: site.address.country,
         },
+        geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
         hasMap: mapsLink,
         areaServed: site.nearby.map((name) => ({ "@type": "Place", name })),
         openingHoursSpecification: [
@@ -74,7 +75,7 @@ export function pageJsonLd(script: Script) {
         medicalSpecialty: ["SpeechPathology", "Pediatric"],
         knowsAbout: c.services.items.map((s) => s.title),
         founder: { "@id": founderId },
-        sameAs: [instagramLink],
+        sameAs: [instagramLink, mapsLink],
       },
       {
         "@type": "Person",

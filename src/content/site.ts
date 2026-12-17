@@ -28,6 +28,8 @@ export const site = {
     zip: "11060",
     country: "RS",
   },
+  // The pin of the Google Business Profile, at the entrance.
+  geo: { latitude: 44.812888, longitude: 20.538099 },
   // Naselja iz kojih roditelji najlakše dolaze (za opis i lokalni SEO).
   nearby: ["Višnjička Banja", "Višnjica", "Karaburma", "Rospi Ćuprija", "Mirijevo", "Palilula", "Zvezdara"],
 
@@ -40,6 +42,6 @@ export const whatsappLink = (text: string) =>
   `https://wa.me/${site.phone.e164.replace("+", "")}?text=${encodeURIComponent(text)}`;
 export const instagramLink = `https://www.instagram.com/${site.instagram}/`;
 export const mailLink = `mailto:${site.email}`;
-export const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${site.name}, ${site.address.street}, ${site.address.zip} ${site.address.city}`,
-)}`;
+// The center's Google Business Profile on Maps, by its place ID (the profile's
+// own share link is https://maps.app.goo.gl/b7JgV5dbgAASSgFn7).
+export const mapsLink = "https://www.google.com/maps?cid=704517451486806336";
