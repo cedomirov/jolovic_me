@@ -19,7 +19,7 @@ type ConsentCopy = { text: string; accept: string; reject: string; more: string;
 /**
  * Loads the Google tag (Consent Mode v2, denied until the visitor agrees) and
  * the Meta Pixel (only after consent), shows the cookie banner, and reports
- * every tap on a phone / Viber / WhatsApp / Instagram link marked data-contact.
+ * every tap on a link marked data-contact (see trackContact for what counts).
  */
 export function Tracking({ copy }: { copy: { lat: ConsentCopy; cir: ConsentCopy } }) {
   const pathname = usePathname();

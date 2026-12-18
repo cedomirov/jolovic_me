@@ -28,10 +28,18 @@ export const anyTracking = Boolean(trackingIds.metaPixel || trackingIds.ga4 || t
 
 export type ContactMethod = "phone" | "viber" | "whatsapp" | "instagram" | "email" | "maps";
 
-/** A tap on a phone / Viber / WhatsApp / Instagram link. */
+/**
+ * A tap on a phone / Viber / WhatsApp / email link: a contact, reported to
+ * GA4 and as an ad conversion. Map and Instagram taps aren't contacts, so
+ * they get their own GA4 event and never count as a conversion.
+ */
 export function trackContact(method: ContactMethod, placement: string) {
   if (method === "maps") {
     window.gtag?.("event", "directions_click", { placement });
+    return;
+  }
+  if (method === "instagram") {
+    window.gtag?.("event", "instagram_click", { placement });
     return;
   }
   window.fbq?.("track", "Contact", { content_name: method });
